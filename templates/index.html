@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card bg-light bg-opacity-75">
+            <div class="card-body text-center">
+                <h1 class="card-title">Smart Home Energy Management</h1>
+                <p class="card-text">Predict your energy consumption and manage your usage efficiently.</p>
+                <div class="d-flex justify-content-center mt-4">
+                    <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg mx-2">Login</a>
+                    <a href="{{ url_for('register') }}" class="btn btn-outline-primary btn-lg mx-2">Register</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

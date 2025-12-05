@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Welcome, {{ user.username }}!</h2>
+            <a href="{{ url_for('prediction') }}" class="btn btn-primary">New Prediction</a>
+        </div>
+        
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card text-white bg-primary">
+                    <div class="card-body">
+                        <h5 class="card-title">Your Threshold</h5>
+                        <p class="card-text display-4">{{ user.threshold }} kWh</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-white bg-success">
+                    <div class="card-body">
+                        <h5 class="card-title">Last Prediction</h5>
+                        <p class="card-text display-4">
+                            {% if predictions %}
+                                {{ "%.2f"|format(predictions[0].next_24h) }} kWh
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-white bg-info">
+                    <div class="card-body">
+                        <h5 class="card-title">Status</h5>
+                        <p class="card-text display-4">
+                            {% if predictions %}
+                                {% if predictions[0].exceeded %}
+                                    <span class="text-danger">Exceeded</span>
+                                {% else %}
+                                    <span class="text-success">Normal</span>
+                                {% endif %}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <h3 class="mb-3">Recent Predictions</h3>
+        <div class="card">
+            <div class="card-body">
+                {% if predictions %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <th>1h Prediction</th>
+                                    <th>12h Prediction</th>
+                                    <th>24h Prediction</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for prediction in predictions %}
+                                    <tr>
+                                        <td>{{ prediction.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                                        <td>{{ "%.2f"|format(prediction.next_1h) }} kWh</td>
+                                        <td>{{ "%.2f"|format(prediction.next_12h) }} kWh</td>
+                                        <td>{{ "%.2f"|format(prediction.next_24h) }} kWh</td>
+                                        <td>
+                                            {% if prediction.exceeded %}
+                                                <span class="badge bg-danger">Exceeded</span>
+                                            {% else %}
+                                                <span class="badge bg-success">Normal</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-center">No predictions yet. <a href="{{ url_for('prediction') }}">Make your first prediction</a>.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

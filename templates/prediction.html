@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2 class="mb-4">Energy Consumption Prediction</h2>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Input Parameters</h4>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="{{ url_for('prediction') }}">
+                            <div class="mb-3">
+                                <label for="hour" class="form-label">Hour (0-23)</label>
+                                <input type="number" class="form-control" id="hour" name="hour" min="0" max="23" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="temperature" class="form-label">Temperature (°C)</label>
+                                <input type="number" class="form-control" id="temperature" name="temperature" step="0.01" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="humidity" class="form-label">Humidity (%)</label>
+                                <input type="number" class="form-control" id="humidity" name="humidity" min="0" max="100" step="0.01" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="appliance_usage" class="form-label">Appliance Usage (kWh)</label>
+                                <input type="number" class="form-control" id="appliance_usage" name="appliance_usage" step="0.01" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="lights" class="form-label">Lights (kWh)</label>
+                                <input type="number" class="form-control" id="lights" name="lights" step="0.01" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="kitchen_load" class="form-label">Kitchen Load (kWh)</label>
+                                <input type="number" class="form-control" id="kitchen_load" name="kitchen_load" step="0.01" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="laundry_load" class="form-label">Laundry Load (kWh)</label>
+                                <input type="number" class="form-control" id="laundry_load" name="laundry_load" step="0.01" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="ac_usage" class="form-label">AC Usage (kWh)</label>
+                                <input type="number" class="form-control" id="ac_usage" name="ac_usage" step="0.01" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="other_load" class="form-label">Other Load (kWh)</label>
+                                <input type="number" class="form-control" id="other_load" name="other_load" step="0.01" required>
+                            </div>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary">Predict Consumption</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                {% if predictions %}
+                    <div class="card">
+                        <div class="card-header">
+                            <h4>Prediction Results</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <div class="card text-center {% if exceeded %}bg-danger text-white{% else %}bg-light{% endif %}">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Next 1 Hour</h5>
+                                            <p class="card-text display-6">{{ "%.2f"|format(predictions['Next_1h_Consumption(kWh)']) }} kWh</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card text-center {% if exceeded %}bg-danger text-white{% else %}bg-light{% endif %}">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Next 12 Hours</h5>
+                                            <p class="card-text display-6">{{ "%.2f"|format(predictions['Next_12h_Consumption(kWh)']) }} kWh</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card text-center {% if exceeded %}bg-danger text-white{% else %}bg-light{% endif %}">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Next 24 Hours</h5>
+                                            <p class="card-text display-6">{{ "%.2f"|format(predictions['Next_24h_Consumption(kWh)']) }} kWh</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="alert {% if exceeded %}alert-danger{% else %}alert-success{% endif %}" role="alert">
+                                {% if exceeded %}
+                                    <strong>Warning!</strong> Your predicted 24-hour consumption ({{ "%.2f"|format(predictions['Next_24h_Consumption(kWh)']) }} kWh) exceeds your threshold ({{ "%.2f"|format(threshold) }} kWh).
+                                    <br>
+                                    Excess consumption: {{ "%.2f"|format(recommendation.excess) }} kWh
+                                    <br>
+                                    An email alert has been sent to your registered email address.
+                                {% else %}
+                                    <strong>Good news!</strong> Your predicted 24-hour consumption is within your threshold.
+                                {% endif %}
+                            </div>
+                            
+                            {% if exceeded %}
+                                <div class="card mt-3">
+                                    <div class="card-header">
+                                        <h5>How to Save Energy</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="alert alert-info">
+                                            <h6>Primary Factor Causing High Consumption</h6>
+                                            <p><strong>{{ recommendation.factor }}:</strong> {{ "%.2f"|format(recommendation.current_value) }} kWh</p>
+                                        </div>
+                                        
+                                        <div class="card mt-3">
+                                            <div class="card-body">
+                                                <h6>Recommendation</h6>
+                                                <p>{{ recommendation.recommendation }}</p>
+                                                <p class="text-success"><strong>{{ recommendation.savings }}</strong></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if exceeded %}
+<audio id="alert-sound" src="{{ url_for('static', filename='sounds/alert.mp3') }}" autoplay></audio>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add animation to exceeded cards
+        const exceededCards = document.querySelectorAll('.bg-danger');
+        exceededCards.forEach(card => {
+            card.classList.add('animate-pulse');
+        });
+    });
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>User Details: {{ user.username }}</h2>
+            <a href="{{ url_for('eb_dashboard') }}" class="btn btn-secondary">Back to EB Dashboard</a>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h4>User Information</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Username:</strong> {{ user.username }}</p>
+                        <p><strong>Email:</strong> {{ user.email }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Threshold:</strong> {{ user.threshold }} kWh</p>
+                        <p><strong>User Type:</strong> {{ user.user_type }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4>Prediction History</h4>
+                <span class="badge bg-primary">{{ predictions|length }} records</span>
+            </div>
+            <div class="card-body">
+                {% if predictions %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <th>Hour</th>
+                                    <th>Temperature</th>
+                                    <th>Humidity</th>
+                                    <th>Total Current</th>
+                                    <th>1h Prediction</th>
+                                    <th>12h Prediction</th>
+                                    <th>24h Prediction</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for prediction in predictions %}
+                                    <tr>
+                                        <td>{{ prediction.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                                        <td>{{ prediction.hour }}</td>
+                                        <td>{{ "%.1f"|format(prediction.temperature) }}°C</td>
+                                        <td>{{ "%.1f"|format(prediction.humidity) }}%</td>
+                                        <td>{{ "%.2f"|format(prediction.total_current) }} kWh</td>
+                                        <td>{{ "%.2f"|format(prediction.next_1h) }} kWh</td>
+                                        <td>{{ "%.2f"|format(prediction.next_12h) }} kWh</td>
+                                        <td>{{ "%.2f"|format(prediction.next_24h) }} kWh</td>
+                                        <td>
+                                            {% if prediction.exceeded %}
+                                                <span class="badge bg-danger">Exceeded</span>
+                                            {% else %}
+                                                <span class="badge bg-success">Normal</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <p class="text-muted">No predictions found for this user.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
